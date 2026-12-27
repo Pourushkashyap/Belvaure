@@ -1,7 +1,5 @@
-const asynchandler = (requesthanlder) =>{
-    return (req,res,next) =>{
-        Promise.resolve(requesthanlder(req,res,next)).catch((err) =>next(err))
-    }
-   
-}
-export {asynchandler}
+const asyncHandler = (fn) => (req, res, next) =>
+  Promise.resolve(fn(req, res, next)).catch(next);
+
+export { asyncHandler };
+export { asyncHandler as asynchandler };

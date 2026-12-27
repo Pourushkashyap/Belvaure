@@ -1,64 +1,51 @@
-import mongoose,{Schema} from "mongoose"
-import bcrypt from 'bcrypt'
-import jwt from 'jsonwebtoken'
+import mongoose, { Schema } from "mongoose";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import crypto from "crypto";
 
-const userschema = mongoose.Schema({
-    username:{
-        type:String,
-        required:true,
-        lowercase:true,
-        trim:true,
-        unique:true,
-        index:true
-    },
-    email:{
-        type:String,
-        unique:true,
-        lowercase:true,
-        required:true
-    },
-    password:{
-        type:String,
-        required:[true,"password is required"]
-    },
-    refreshtoken:{
-        type:String
-    }
-},{timestamps:true})
+const userSchema = new Schema(
+  {
+    username: { type: String, required: true, lowercase: true, trim: true, unique: true, index: true },
+    fullName: { type: String, trim: true, default: "" },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+    password: { type: String, required: [true, "Password is required"] },
+    phone: { type: String, trim: true, default: "" },
+    role: { type: String, enum: ["user", "admin"], default: "user" },
+    isActive: { type: Boolean, default: true },
+    // SHA-256 hash of the current refresh token (never the raw token)
+    refreshToken: { type: String, select: false },
+    passwordResetTokenHash: { type: String, select: false },
+    passwordResetExpires: { type: Date, select: false },
+  },
+  { timestamps: true }
+);
 
-userschema.pre("save",async function(next){
-    if(!this.isModified("password")) return next;
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) return next();
+  this.password = await bcrypt.hash(this.password, 10);
+  next();
+});
 
-    this.password =await bcrypt.hash(this.password,10)
-    next()
-})
+userSchema.methods.isPasswordCorrect = async function (password) {
+  return bcrypt.compare(password, this.password);
+};
 
-userschema.methods.ispasswordcorrect = async function(password){
-    return await bcrypt.compare(password,this.password)
-}
+userSchema.methods.generateAccessToken = function () {
+  return jwt.sign(
+    { _id: this._id, email: this.email, username: this.username, role: this.role },
+    process.env.ACCESS_TOKEN_SECRET,
+    { expiresIn: process.env.ACCESS_TOKEN_EXPIRE || "15m" }
+  );
+};
 
-userschema.methods.generateaccesstoken = function(){
-    return jwt.sign(
-        {
-            _id:this.id,
-            email : this.email,
-            username:this.username
-        },
-        process.env.ACCESS_TOKEN_SECRET,
-        {
-            expiresIn:process.env.ACCESS_TOKEN_EXPIRE 
-        }
-    )
-}
+userSchema.methods.generateRefreshToken = function () {
+  // jti makes every refresh token unique so rotation truly revokes the old one
+  // (tokens with only {_id, iat} would be identical within the same second).
+  return jwt.sign({ _id: this._id, jti: crypto.randomUUID() }, process.env.REFRESH_TOKEN_SECRET, {
+    expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "7d",
+  });
+};
 
-userschema.methods.generaterefershtoken =  function(){
-    return jwt.sign({
-        id:this._id,
-    },
-   process.env.REFRESH_TOKEN_SECRET,
-   {
-    expiresIn:process.env.REFRESH_TOKEN_EXPIRY
-   }
-)
-}
-export const User = mongoose.model("User",userschema);
+export const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
+
+export const User = mongoose.models.User || mongoose.model("User", userSchema);
