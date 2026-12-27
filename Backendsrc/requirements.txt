@@ -1,0 +1,48 @@
+# ============================================================================
+# Balvaure backend — dependency REFERENCE ONLY (human-readable)
+# ============================================================================
+# This project is Node.js/Express, NOT Python. This file is NOT a pip
+# requirements file and must NOT be passed to pip or `npm install -r`
+# (its lines are documentation, not a machine-consumable spec).
+#
+# Canonical dependency manifest:  package.json      (declared ranges)
+# Exact resolved versions:        package-lock.json (lockfile — source of truth)
+#
+# Install correctly with:
+#     npm ci
+# (reproducible install straight from package-lock.json)
+#
+# Verified: Node v22.17.1 / npm 11.12.1 locally; engines >=18.
+# Render is pinned to Node 20 via render.yaml. See DEPLOYMENT_REQUIREMENTS.md.
+# Format below: package@exact-resolved-version   (declared range, purpose)
+# ============================================================================
+
+# --- dependencies (runtime) ---
+bcrypt@5.1.1              ^5.1.1    password hashing (src/model/User.js)
+cloudinary@2.12.1        ^2.12.1   product image storage (src/services/media.service.js)
+cookie-parser@1.4.7      ^1.4.7    auth cookie parsing (src/app.js)
+cors@2.8.5               ^2.8.5    CORS allow-list (src/app.js)
+dotenv@16.4.7           ^16.4.7    .env loading (src/index.js, src/scripts/seed.js)
+express@4.21.2           ^4.21.2   HTTP framework (src/app.js, src/routes/*)
+express-rate-limit@8.7.6 ^8.7.6    global + credential rate limiting (src/app.js)
+helmet@9.0.0             ^9.0.0    security headers (src/app.js)
+jsonwebtoken@9.0.2       ^9.0.2    access/refresh JWTs (User model, auth controller/middleware)
+mongoose@8.9.3           ^8.9.3    MongoDB ODM (models, controllers, db/)
+multer@2.5.0             ^2.5.0    multipart image uploads (middleware/upload.middleware.js)
+nodemailer@11.4.0        ^11.4.0   password-reset email (services/mail.service.js)
+nodemon@3.1.9            ^3.1.9    dev-server only (npm run dev script; not used in production start)
+razorpay@2.9.9           ^2.9.9    payment orders (services/payment.service.js)
+zod@4.6.7                ^4.6.7    request validation (src/validators/*)
+
+# --- devDependencies (tests only) ---
+mongodb-memory-server@12.1.0  ^12.1.0   in-memory MongoDB for API tests (tests/api.test.js)
+supertest@7.3.2               ^7.3.2    HTTP assertions for API tests (tests/api.test.js)
+vitest@5.1.2                 ^5.1.2    test runner (tests/api.test.js)
+
+# --- scripts (from package.json) ---
+# install (Render/Vercel):  npm ci
+# build:                    (none — Node runs the ESM source directly)
+# start (production):       npm start        -> node src/index.js
+# dev:                      npm run dev      -> nodemon src/index.js
+# seed:                     npm run seed     -> node src/scripts/seed.js
+# test:                     npm test         -> vitest run
