@@ -9,7 +9,7 @@ human-readable reference only (it is **not** a pip file; this is not Python).
 
 | Requirement | Value |
 |---|---|
-| Node.js | `>=18` (`engines` in package.json); **20** pinned on Render via `render.yaml` (`NODE_VERSION=20`); verified locally on Node **v22.17.1** |
+| Node.js | `>=22.0.0 <23.0.0` (`engines` in package.json) + `.node-version` pins **22.22.0**; **22.22.0** pinned on Render via `render.yaml` (`NODE_VERSION=22.22.0`) — required because `buffer-equal-constant-time@1.0.1` (via `jsonwebtoken → jws → jwa`) reads `SlowBuffer.prototype` at load time, which crashes on Node 26 (`SlowBuffer` removed). Verified on Node **v22.22.0** |
 | npm | Any npm 10/11 (verified **11.12.1**); lockfile is `lockfileVersion` 3 |
 | Module system | ESM (`"type": "module"`) |
 | Database | MongoDB via Mongoose (Atlas in production) |
@@ -76,7 +76,7 @@ Optional integrations (features return clear 503s until set): `RAZORPAY_KEY_ID`,
 
 ## Render configuration (already codified in repo-root `render.yaml`)
 
-- Runtime: Node 20 · Root directory: `Backendsrc`
+- Runtime: Node 22.22.0 (via `.node-version` + `NODE_VERSION`) · Root directory: `Backendsrc`
 - Build: `npm install` (equivalently `npm ci`) · Start: `npm start`
 - Health check: `/api/health`
 - Secrets are entered in the Render dashboard (`sync: false` in the blueprint)

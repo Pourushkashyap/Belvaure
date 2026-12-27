@@ -12,8 +12,10 @@
 #     npm ci
 # (reproducible install straight from package-lock.json)
 #
-# Verified: Node v22.17.1 / npm 11.12.1 locally; engines >=18.
-# Render is pinned to Node 20 via render.yaml. See DEPLOYMENT_REQUIREMENTS.md.
+# Verified: Node v22.22.0 / npm 11.12.1 locally; engines >=22.0.0 <23.0.0.
+# Render is pinned to Node 22.22.0 (.node-version + render.yaml) — required
+# because buffer-equal-constant-time (via jsonwebtoken) crashes on Node 26.
+# See DEPLOYMENT_REQUIREMENTS.md.
 # Format below: package@exact-resolved-version   (declared range, purpose)
 # ============================================================================
 

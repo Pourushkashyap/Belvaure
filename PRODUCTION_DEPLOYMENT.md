@@ -84,7 +84,9 @@ No other frontend env vars exist; all API calls go through `src/lib/api.js`.
 1. Push the repo (without `.env` — already git-ignored) to GitHub.
 2. Render dashboard → **New → Blueprint** (uses `render.yaml` at repo root) or a
    manual Web Service: root directory `Backendsrc`, build `npm install`,
-   start `npm start`, health check `/api/health`, Node 20.
+   start `npm start`, health check `/api/health`, Node **22.22.0** (pinned by
+   `Backendsrc/.node-version` + `engines >=22.0.0 <23.0.0` — required: the JWT
+   dependency chain crashes on Node 26 via the removed `SlowBuffer` API).
 3. Set env vars from Section 1 (secrets via the dashboard; `sync: false` in the
    blueprint means you type them there, never in git).
 4. Deploy, then run the post-deployment checklist (Section 8).
